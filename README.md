@@ -6,10 +6,15 @@ DidiWiki only outputs plain HTML4 markup, and that can't be changed without patc
 
 I also intentionally hid a few links (like editing or deleting the home, files, and help pages). The goal isn't to keep a general-purpose wiki, but to reshape it into a simple, portable note-taking app with file uploads, so anything that doesn't fit that purpose is tucked away.
 
-## Requirements
+## Production requirements
 
-- A running DidiWiki instance and `curl`.
-- `inotify-tools` is recommended, so notes refresh instantly instead of through polling.
+- A running CiWiki / DidiWiki instance. (https://sourceforge.net/projects/ciwiki)
+- `inotify-tools` is recommended, so notes refresh instantly instead of through polling. (https://github.com/inotify-tools/inotify-tools)
+
+## Development requirements
+
+- `curl` for `make check`. (https://curl.se)
+- `biomejs` for linting. (https://biomejs.dev)
 
 ## Usage
 
