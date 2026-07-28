@@ -1,0 +1,15 @@
+[Unit]
+Description=Regenerate DidiWiki WikiHome when notes change
+Documentation=man:didiwiki-refresh-home(1)
+After=didiwiki.service
+Wants=didiwiki.service
+
+[Service]
+User=didiwiki
+Environment=WIKI_HOME=/var/lib/didiwiki
+ExecStart=/usr/bin/didiwiki-refresh-home --watch
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

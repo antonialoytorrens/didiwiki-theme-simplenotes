@@ -1,0 +1,3 @@
+src/configuration/* usr/share/didiwiki-theme-simplenotes/configuration/
+src/html/*          usr/share/didiwiki-theme-simplenotes/html/
+refresh-home.sh             usr/bin/

@@ -1,0 +1,57 @@
+#!/bin/sh
+# Activate the theme by symlinking it into the wiki's data directory.
+#
+# The files live in /usr/share and are only linked into /var/lib/didiwiki,
+# because /var/lib/didiwiki is another package's runtime state: dpkg must not
+# own files there. Symlinking also means a later upgrade of this package is
+# picked up with no maintainer-script work, since the link targets change
+# underneath. didiwiki reads through symlinks without caring (wiki.c:1822).
+set -e
+
+SHARE=/usr/share/didiwiki-theme-simplenotes
+WIKI=/var/lib/didiwiki
+
+link_theme() {
+	src_dir="$1"
+	dst_dir="$2"
+
+	[ -d "$dst_dir" ] || install -d -o didiwiki -g didiwiki -m 755 "$dst_dir"
+
+	for src in "$src_dir"/*; do
+		[ -e "$src" ] || continue
+		dst="$dst_dir/$(basename "$src")"
+
+		# Keep whatever was there before: either the admin's own edits, or the
+		# stock file didiwiki writes out when it finds one missing. prerm puts
+		# it back.
+		if [ -e "$dst" ] && [ ! -L "$dst" ]; then
+			mv "$dst" "$dst.simplenotes-orig"
+		fi
+
+		ln -sfn "$src" "$dst"
+	done
+}
+
+case "$1" in
+	configure)
+		link_theme "$SHARE/configuration" "$WIKI/configuration"
+		link_theme "$SHARE/html" "$WIKI/html"
+
+		# configuration/ is read once, at daemon startup (wiki.c:1818-1894), so
+		# without this the theme would not appear until the next reboot.
+		if [ -d /run/systemd/system ]; then
+			deb-systemd-invoke try-restart didiwiki.service || true
+		fi
+		;;
+
+	abort-upgrade | abort-remove | abort-deconfigure) ;;
+
+	*)
+		echo "postinst called with unknown argument '$1'" >&2
+		exit 1
+		;;
+esac
+
+#DEBHELPER#
+
+exit 0

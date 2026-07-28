@@ -1,0 +1,54 @@
+simplenotes for Debian
+======================
+
+How the theme is activated
+--------------------------
+
+The theme files are installed to /usr/share/didiwiki-theme-simplenotes/ and
+symlinked into /var/lib/didiwiki/ by the postinst. They are not installed
+there directly, because /var/lib/didiwiki is the didiwiki package's runtime
+state and dpkg must not own files inside it.
+
+A consequence worth knowing: /var/lib/didiwiki/configuration/ is read once,
+when the daemon starts (wiki.c:1818-1894). Editing a file there has no effect
+until didiwiki is restarted. The postinst does that for you. Files under
+/var/lib/didiwiki/html/ are read per request, so JavaScript changes take
+effect on reload.
+
+Anything already present is moved aside to <name>.simplenotes-orig before the
+symlink is made, and restored when the package is removed. Any configuration
+file left missing afterwards is rewritten from didiwiki's built-in default at
+the next startup, so removing this package returns the wiki to stock.
+
+The refresh service
+-------------------
+
+didiwiki-refresh-home.service regenerates WikiHome whenever a note changes.
+With inotify-tools installed (a Recommends, so apt pulls it in by default) it
+is event-driven and uses no CPU while idle. Without it, the script falls back
+to polling every two seconds and says so in the journal; the polling path
+compares a fingerprint of the data directory, so it only contacts the wiki
+when something actually changed.
+
+A cron job is not used: cron cannot schedule anything more often than once a
+minute.
+
+Development
+-----------
+
+Formatting and linting are optional and not needed to run the theme:
+
+  make lint    biome check (CSS/JS) plus shellcheck
+  make fmt     biome format --write
+
+shellcheck is packaged in Debian. Biome is not, despite the Suggests entry --
+install it with `npm i -g @biomejs/biome`. make lint skips whichever of the
+two is missing rather than failing.
+
+The .htm files under src/configuration/ are deliberately excluded from
+Biome. They are printf format strings for wiki.c and are intentionally
+unbalanced HTML: the headers leave <div id='wikidata'> open for the C code to
+close after the page body. An HTML formatter either rejects them or "fixes"
+them into something the wiki renders wrongly.
+
+ -- Antoni Aloy Torrens <aaloytorrens@gmail.com>  Mon, 27 Jul 2026 23:30:00 +0200

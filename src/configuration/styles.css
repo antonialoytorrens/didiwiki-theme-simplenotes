@@ -1,0 +1,494 @@
+/* simplenotes - a notes theme for DidiWiki/CiWiki.
+ *
+ * DidiWiki's markup is fixed: layout tables, duplicate ids, no classes beyond
+ * table.wikitable. Every rule below targets what the binary actually emits.
+ *
+ * Nothing here hides anything, with one deliberate exception:
+ * .simplenotes-editctl (the Edit/Delete controls on WikiHome/WikiFiles) is
+ * display:none'd rather than removed, because EditHeader.htm is one shared
+ * printf template with no per-page conditionals - CSS is the only place
+ * that *can* tell WikiHome/WikiFiles apart from an ordinary note. Everywhere
+ * else: no display:none, no opacity:0, no zero heights. If an element is in
+ * the page, it is on the screen.
+ *
+ * Installed to /var/lib/didiwiki/configuration/styles.css, which the daemon
+ * reads once at startup (wiki.c:1818) - `make install` restarts it for you.
+ */
+
+:root {
+  --bg:      #f2f4f7;
+  --surface: #ffffff;
+  --sunken:  #f8f9fa;
+  --text:    #212529;
+  --muted:   #6c757d;
+  --border:  #ced4da;
+  --accent:  #0d6efd;
+  --danger:  #dc3545;
+
+  --radius: .375rem;
+  --shadow: 0 .5rem 1rem rgba(0, 0, 0, .08);
+  --focus:  0 0 0 .2rem rgba(13, 110, 253, .25);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:      #14161a;
+    --surface: #1c1f24;
+    --sunken:  #202329;
+    --text:    #dee2e6;
+    --muted:   #9aa1a8;
+    --border:  #40454c;
+    --accent:  #6ea8fe;
+    --danger:  #e35d6a;
+
+    --shadow: 0 .5rem 1rem rgba(0, 0, 0, .4);
+    --focus:  0 0 0 .2rem rgba(110, 168, 254, .25);
+  }
+}
+
+/* Base ------------------------------------------------------------------ */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 1.5rem 1rem 3rem;
+  font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+h1, h2, h3, h4, h5, h6 { margin: 1.5rem 0 1rem; font-weight: 600; line-height: 1.25; }
+h1 { font-size: 2rem; }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.3rem; }
+h4, h5, h6 { font-size: 1.1rem; }
+
+p  { margin: 0 0 1rem; }
+ul, ol { margin: 0 0 1rem; padding-left: 1.4rem; }
+
+img { max-width: 100%; height: auto; }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+a:focus-visible { outline: none; box-shadow: var(--focus); border-radius: var(--radius); }
+
+/* The two cards: header bar and page body -------------------------------- */
+
+#header, #wikidata {
+  max-width: 960px;
+  margin: 0 auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+#header {
+  margin-bottom: 1.5rem;
+  padding: .75rem 1.25rem;
+  font-size: .95rem;
+}
+
+#wikidata {
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+}
+
+#header table { width: 100%; }
+#header td { padding: 0; vertical-align: middle; }
+#header td:first-child { white-space: nowrap; }
+#header td:last-child { display: flex; align-items: center; gap: .5rem; }
+#header strong { font-size: 1.15rem; }
+#header a { color: var(--muted); white-space: nowrap; }
+#header a:hover { color: var(--accent); }
+#header input { flex: 1; min-width: 0; }
+
+/* Magnifier glass on the search box. Two data-URI SVGs (light/dark) rather
+   than one with currentColor: background-image can't read CSS custom
+   properties, so the --muted hex is inlined here to match each scheme. */
+#header input[name='expr'] {
+  padding-left: 1.9rem;
+  background-repeat: no-repeat;
+  background-position: .6rem center;
+  background-size: .95rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236c757d' stroke-width='1.5'%3E%3Ccircle cx='6.5' cy='6.5' r='4.5'/%3E%3Cline x1='10' y1='10' x2='14' y2='14' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  #header input[name='expr'] {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%239aa1a8' stroke-width='1.5'%3E%3Ccircle cx='6.5' cy='6.5' r='4.5'/%3E%3Cline x1='10' y1='10' x2='14' y2='14' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+}
+
+/* The edit-mode formatting cheatsheet is a second #header nested inside
+   #wikidata. Demote it to a muted strip so it doesn't read as a nav bar. */
+#wikidata #header {
+  max-width: none;
+  margin: 0 0 1rem;
+  padding: .5rem .75rem;
+  background: var(--sunken);
+  font-size: .8rem;
+  color: var(--muted);
+}
+#wikidata #header strong { font-size: inherit; }
+
+/* The edit form wraps its own #wikidata; don't double the card. */
+#wikidata #wikidata {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+
+/* Forms ------------------------------------------------------------------ */
+
+form { margin: 0; border: none; }
+
+input, textarea {
+  padding: .35rem .6rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: .9rem;
+}
+
+textarea {
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+input:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus);
+}
+
+input[type='submit'] {
+  margin-right: .5rem;
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 500;
+  cursor: pointer;
+}
+input[type='submit']:hover { filter: brightness(1.1); }
+
+/* {{upload}}'s <input type=file> (wikiashtml.c:850-856), styled after
+   Bootstrap's .form-control[type=file]: a plain field with a distinct
+   "choose file" button bled to its left edge via negative margins. */
+input[type='file'] {
+  padding: .375rem .75rem;
+}
+input[type='file']::file-selector-button {
+  margin: -.375rem .75rem -.375rem -.75rem;
+  padding: .375rem .75rem;
+  color: var(--text);
+  background: var(--sunken);
+  border: 0;
+  border-right: 1px solid var(--border);
+  border-radius: var(--radius) 0 0 var(--radius);
+  font: inherit;
+  cursor: pointer;
+}
+input[type='file']::file-selector-button:hover { background: var(--border); }
+
+/* {{upload}}'s <br> and the <p> around its submit button are hardcoded
+   (wikiashtml.c:850-856) - can't remove them, only neutralize their layout
+   so Send sits next to the file field instead of on its own line below. */
+form[action='Upload'] br { display: none; }
+form[action='Upload'] p:has(> input[type='submit']) { display: inline; }
+input[type='file'] { margin-right: .5rem; }
+
+/* Content tables --------------------------------------------------------- */
+
+table { border-collapse: collapse; }
+table td { padding: .3rem .4rem; }
+
+table.wikitable {
+  margin: 1rem 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+table.wikitable td { padding: .5rem .75rem; border: 1px solid var(--border); }
+table.wikitable tr:first-child td { background: var(--sunken); font-weight: 600; }
+
+/* Code, quotes, rules ---------------------------------------------------- */
+
+pre {
+  margin: 1rem 0;
+  padding: 1rem;
+  color: var(--text);
+  background: var(--sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .875rem;
+  overflow-x: auto;
+}
+
+blockquote {
+  margin: 1rem 0;
+  padding: .5rem 1rem;
+  color: var(--muted);
+  background: var(--sunken);
+  border-left: 3px solid var(--accent);
+}
+
+hr { height: 1px; margin: 1.5rem 0; border: 0; background: var(--border); }
+
+/* Index page's collapsible folder tree (emitted by wiki.c:574). */
+#wrapper, #myvar {
+  padding: .75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+#wrapper { margin: .5rem 0; background: var(--sunken); }
+#wrapper a { cursor: pointer; }
+
+/* Thumbnails media-preview.js adds under file-listing links -------------- */
+
+.simplenotes-thumb {
+  display: block;
+  max-width: 100%;
+  max-height: 6rem;
+  /* Hold the row's height before the image arrives, so a listing does not
+     jump around as lazy thumbnails load in. */
+  min-height: 2rem;
+  margin: .25rem 0 .5rem;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--sunken);
+}
+
+/* Edit/Delete controls, hidden on WikiHome, WikiFiles and WikiHelp ------- */
+/*
+ * All three are steered to from every visit and are protected in nginx
+ * (examples/nginx.conf); the links are pointless there, so they're hidden
+ * rather than left as dead 403s. See the file-header comment for why this
+ * is display:none instead of not being printed in the first place.
+ */
+body:has(#header a[href^='WikiHome?edit']) .simplenotes-editctl,
+body:has(#header a[href^='WikiFiles?edit']) .simplenotes-editctl,
+body:has(#header a[href^='WikiHelp?edit']) .simplenotes-editctl {
+  display: none;
+}
+
+/* "WikiHome"/"WikiFiles"/"WikiHelp" displayed as "Home"/"Files"/"Help" ---- */
+/*
+ * The actual page names stay as they are - didiwiki hardcodes a request for
+ * "" as a redirect to WikiHome (wiki.c:1040), so renaming the page itself
+ * would break visiting the site root. EditHeader.htm's title (wiki.c:807's
+ * %s) is the raw page name with no override hook, so this is a
+ * display-only swap: shrink the real text to nothing, show replacement
+ * text instead. `> #header` (not just `#header`) keeps this off the
+ * edit-mode formatting cheatsheet, a second #header nested inside
+ * #wikidata with its own unrelated <strong>.
+ */
+body:has(#header a[href^='WikiHome?edit']) > #header strong,
+body:has(#header a[href^='WikiFiles?edit']) > #header strong,
+body:has(#header a[href^='WikiHelp?edit']) > #header strong {
+  font-size: 0;
+}
+body:has(#header a[href^='WikiHome?edit']) > #header strong::after {
+  content: "Home";
+  font-size: 1.15rem;
+}
+body:has(#header a[href^='WikiFiles?edit']) > #header strong::after {
+  content: "Files";
+  font-size: 1.15rem;
+}
+body:has(#header a[href^='WikiHelp?edit']) > #header strong::after {
+  content: "Help";
+  font-size: 1.15rem;
+}
+
+/* The note grid on WikiHome ---------------------------------------------- */
+/*
+ * refresh-home.sh regenerates WikiHome as two button/anchor lines, then a
+ * note <ul> (2 anchors per <li>: the note itself, and [name?delete x]),
+ * then an images <ul> (a gallery, styled below) and a files table.
+ *
+ * Scoping: EditHeader.htm prints the current page name into its own Edit
+ * link's href (wiki.c:807), so `#header a[href^='WikiHome?edit']` is present
+ * on WikiHome and nowhere else. That's a pure-CSS page test - it replaces the
+ * script that used to add a class to <body> for exactly this purpose.
+ * ul:nth-of-type(1) is the note grid specifically - WikiHome's images <ul>
+ * (ul:nth-of-type(2)) is a different shape and shares the gallery rules
+ * below with WikiFiles instead.
+ */
+
+body:has(#header a[href^='WikiHome?edit']) #wikidata a[href='Create'],
+body:has(#header a[href^='WikiHome?edit']) #wikidata a[href='WikiFiles'] {
+  display: inline-block;
+  margin: 0 .5rem 1rem 0;
+  padding: .5rem 1.5rem;
+  border-radius: var(--radius);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Both are "make a new one" actions now (+ New note, + New file): same
+   empty-slot, dashed-outline look. */
+body:has(#header a[href^='WikiHome?edit']) #wikidata a[href='Create'],
+body:has(#header a[href^='WikiHome?edit']) #wikidata a[href='WikiFiles'] {
+  color: var(--accent);
+  background: var(--surface);
+  border: 1px dashed var(--border);
+}
+
+body:has(#header a[href^='WikiHome?edit']) #wikidata ul:nth-of-type(1) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body:has(#header a[href^='WikiHome?edit']) #wikidata ul:nth-of-type(1) li {
+  position: relative;
+  padding: .75rem 2rem .75rem .75rem;
+  background: var(--sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: box-shadow .15s, transform .15s;
+}
+
+body:has(#header a[href^='WikiHome?edit']) #wikidata ul:nth-of-type(1) li:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow);
+}
+
+/* A note that shows an image gets it on the card, above the title. */
+body:has(#header a[href^='WikiHome?edit']) #wikidata ul:nth-of-type(1) li img {
+  display: block;
+  width: 100%;
+  max-height: 8rem;
+  margin-bottom: .5rem;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+
+/* First anchor in the card = the note itself. */
+body:has(#header a[href^='WikiHome?edit']) #wikidata ul:nth-of-type(1) li a:first-of-type {
+  display: block;
+  color: var(--text);
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+
+/* Last anchor = the delete link. Always visible, in the corner.
+   :last-of-type rather than `a + a`: a card may now hold a thumbnail <img>,
+   and "the last anchor" is what we actually mean regardless of what sits
+   between the two. */
+body:has(#header a[href^='WikiHome?edit']) #wikidata ul:nth-of-type(1) li a:last-of-type {
+  position: absolute;
+  top: .4rem;
+  right: .4rem;
+  width: 1.4rem;
+  height: 1.4rem;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: .8rem;
+  line-height: 1.4rem;
+  text-align: center;
+  border-radius: 50%;
+  transition: color .15s, background-color .15s;
+}
+body:has(#header a[href^='WikiHome?edit']) #wikidata ul:nth-of-type(1) li a:last-of-type:hover {
+  color: #fff;
+  background: var(--danger);
+  text-decoration: none;
+}
+
+/* The image gallery, on WikiFiles and WikiHome ---------------------------- */
+/*
+ * gallery_entry() (refresh-home.sh) emits `* [images/x images/x]x` per
+ * image: a thumbnail wrapped in a link to itself (didiwiki's "[image
+ * link]" case, wikiashtml.c:340-350 - same encoded path twice makes the
+ * <img> clickable without ever putting the raw filename in an href), then
+ * the filename as a plain, non-clickable caption right after. The caption
+ * is a bare text node, not an element, styled by inheriting from <li>.
+ *
+ * WikiFiles has exactly one <ul> (this gallery); WikiHome has two - its
+ * note grid first, this gallery second - hence ul:nth-of-type(1) there but
+ * :nth-of-type(2) here.
+ */
+body:has(#header a[href^='WikiFiles?edit']) #wikidata ul:nth-of-type(1),
+body:has(#header a[href^='WikiHome?edit']) #wikidata ul:nth-of-type(2) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1.25rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+body:has(#header a[href^='WikiFiles?edit']) #wikidata ul:nth-of-type(1) li,
+body:has(#header a[href^='WikiHome?edit']) #wikidata ul:nth-of-type(2) li {
+  padding: .5rem;
+  background: var(--sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: .8rem;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: box-shadow .15s, transform .15s;
+}
+body:has(#header a[href^='WikiFiles?edit']) #wikidata ul:nth-of-type(1) li:hover,
+body:has(#header a[href^='WikiHome?edit']) #wikidata ul:nth-of-type(2) li:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+body:has(#header a[href^='WikiFiles?edit']) #wikidata ul:nth-of-type(1) li img,
+body:has(#header a[href^='WikiHome?edit']) #wikidata ul:nth-of-type(2) li img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  max-height: 220px;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  margin-bottom: .5rem;
+  border-radius: var(--radius);
+  transition: transform .2s;
+}
+body:has(#header a[href^='WikiFiles?edit']) #wikidata ul:nth-of-type(1) li:hover img,
+body:has(#header a[href^='WikiHome?edit']) #wikidata ul:nth-of-type(2) li:hover img {
+  transform: scale(1.04);
+}
+
+/* The version line the binary appends to every page. */
+#footer {
+  max-width: 960px;
+  margin: 2rem auto 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: .75rem;
+  text-align: center;
+}
+
+/* Small screens ---------------------------------------------------------- */
+
+@media (max-width: 600px) {
+  body { padding: 1rem .5rem 2rem; }
+  #header, #wikidata { padding: .75rem; }
+  #header td { display: block; text-align: left !important; }
+  #header td + td { margin-top: .5rem; }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

@@ -1,0 +1,24 @@
+#simplenotes overrides for the Upload response (wiki.c:1170-1186).
+#Only MSG02-04 are listed - every other message keeps its built-in
+#default (wiki.c's own msgList[] array, wikitext.h).
+#
+#The outer <html><body><strong>%s</strong>...Back</a></body></html>
+#shell and the "<<<Back" link are hardcoded in wiki.c, not part of this
+#file - the styles.css link below is what lets that shell (and the Back
+#link, via the theme's global `a` selector) pick up the theme's look.
+
+MSG02
+<link rel='stylesheet' href='styles.css'><div id='wikidata'>
+<p>This file is too large. Please choose a smaller file
+(max ~1&nbsp;MB) and try again.</p>
+/MSG
+
+MSG03
+<link rel='stylesheet' href='styles.css'><div id='wikidata'>
+<p>This file type is not allowed.</p>
+/MSG
+
+MSG04
+<link rel='stylesheet' href='styles.css'><div id='wikidata'>
+<p>Your file was uploaded (%ld bytes).</p>
+/MSG

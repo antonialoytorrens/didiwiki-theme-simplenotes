@@ -1,0 +1,58 @@
+.TH DIDIWIKI-REFRESH-HOME 1 "2026-07-27" "1.0" "User Commands"
+.SH NAME
+didiwiki\-refresh\-home \- regenerate the DidiWiki home page as a list of notes
+.SH SYNOPSIS
+.B didiwiki\-refresh\-home
+.RI [ \-\-watch ]
+.SH DESCRIPTION
+Rewrites
+.B WikiHome
+as a list of every note in the wiki, newest first, each entry showing a short
+preview of the note's content, a thumbnail if the note holds an image, and a
+delete link.
+.PP
+Note bodies are read directly from the wiki's data directory, where DidiWiki
+stores each page as a plain file. Only the write goes over HTTP, because those
+files are owned by the
+.B didiwiki
+user.
+.SH OPTIONS
+.TP
+.B \-\-watch
+Stay running and regenerate the home page whenever a note changes. Uses
+.BR inotifywait (1)
+when
+.B inotify\-tools
+is installed, which costs no CPU while idle; otherwise falls back to polling
+every
+.B POLL
+seconds and prints a warning. The polling path compares a fingerprint of the
+data directory and only regenerates when it actually changes.
+.SH ENVIRONMENT
+.TP
+.B WIKI_HOME
+Wiki data directory. Default
+.IR /var/lib/didiwiki .
+.TP
+.B WIKI_URL
+Base URL of the running wiki. Default
+.IR http://127.0.0.1:8000 .
+.TP
+.B POLL
+Polling interval in seconds, used only when
+.B inotify\-tools
+is absent. Default
+.IR 2 .
+.SH FILES
+.TP
+.I /var/lib/didiwiki/WikiHome
+The page this command rewrites. Its previous contents are kept by the wiki as
+.IR WikiHome.prev.1 .
+.SH NOTES
+Normally run by the
+.B didiwiki\-refresh\-home.service
+systemd unit, which this package enables. Run it by hand to regenerate the
+home page once.
+.SH SEE ALSO
+.BR didiwiki (1),
+.BR inotifywait (1)

@@ -1,0 +1,49 @@
+#!/bin/sh
+# Deactivate the theme: drop our symlinks and put back anything we moved aside.
+#
+# Whatever is left missing afterwards is not a problem: didiwiki rewrites its
+# built-in default for any configuration file it cannot find at startup
+# (wiki.c:1818-1894), so removing this package genuinely returns the wiki to
+# stock rather than leaving it half-themed.
+set -e
+
+SHARE=/usr/share/didiwiki-theme-simplenotes
+WIKI=/var/lib/didiwiki
+
+unlink_theme() {
+	dst_dir="$1"
+
+	for dst in "$dst_dir"/*; do
+		[ -L "$dst" ] || continue
+
+		# Only touch links that are ours.
+		case "$(readlink "$dst")" in
+			"$SHARE"/*) rm -f "$dst" ;;
+			*) continue ;;
+		esac
+
+		[ -e "$dst.simplenotes-orig" ] && mv "$dst.simplenotes-orig" "$dst"
+	done
+}
+
+case "$1" in
+	remove)
+		unlink_theme "$WIKI/configuration"
+		unlink_theme "$WIKI/html"
+
+		if [ -d /run/systemd/system ]; then
+			deb-systemd-invoke try-restart didiwiki.service || true
+		fi
+		;;
+
+	upgrade | deconfigure | failed-upgrade) ;;
+
+	*)
+		echo "prerm called with unknown argument '$1'" >&2
+		exit 1
+		;;
+esac
+
+#DEBHELPER#
+
+exit 0

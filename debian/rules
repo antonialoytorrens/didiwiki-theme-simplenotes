@@ -1,0 +1,11 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@ --buildsystem=none
+
+override_dh_installsystemd:
+	dh_installsystemd --name didiwiki-refresh-home
+
+execute_after_dh_install:
+	mv debian/didiwiki-theme-simplenotes/usr/bin/refresh-home.sh \
+	   debian/didiwiki-theme-simplenotes/usr/bin/didiwiki-refresh-home

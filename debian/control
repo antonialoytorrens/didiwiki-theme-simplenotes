@@ -1,0 +1,29 @@
+Source: didiwiki-theme-simplenotes
+Section: web
+Priority: optional
+Maintainer: Antoni Aloy Torrens <aaloytorrens@gmail.com>
+Build-Depends:
+ debhelper-compat (= 13),
+Standards-Version: 4.7.4
+Rules-Requires-Root: no
+
+Package: didiwiki-theme-simplenotes
+Architecture: all
+Depends:
+ didiwiki,
+ curl,
+ ${misc:Depends},
+Recommends: inotify-tools
+Suggests: shellcheck, biomejs
+Description: notes-app theme for DidiWiki/CiWiki
+ simplenotes turns DidiWiki into a Google-Keep-style note taker: the home page
+ becomes a grid of note cards, each showing a preview of its content, a
+ thumbnail when the note holds an image, and a delete button.
+ .
+ The theme is a set of replacement configuration files, the mechanism upstream
+ documents in HOWTO.txt for shipping alternative appearances. It hides nothing
+ in CSS or JavaScript, and keeps what little JavaScript it needs in separate
+ files rather than inline in the templates.
+ .
+ A companion service regenerates the home page whenever a note changes, using
+ inotify where available and falling back to polling otherwise.
