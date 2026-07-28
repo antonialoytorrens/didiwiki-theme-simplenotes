@@ -1,0 +1,20 @@
+# Compiled test binaries (tests/Makefile)
+/tests/unity_tests
+/tests/cmocka_tests
+
+# Debian packaging build output
+/debian/.debhelper/
+/debian/debhelper-build-stamp
+/debian/*.substvars
+/debian/*.debhelper.log
+/debian/didiwiki-theme-simplenotes/
+/debian/files
+*.deb
+*.buildinfo
+*.changes
+*.build
+
+# Editor/OS cruft
+*~
+*.swp
+.DS_Store
