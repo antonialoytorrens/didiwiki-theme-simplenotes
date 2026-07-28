@@ -1,32 +1,22 @@
 DEST ?= /var/lib/didiwiki
 URL  ?= http://127.0.0.1:8000
 
-.PHONY: help install restart check refresh lint fmt uninstall test
+.PHONY: help install check lint fmt uninstall test
 .DEFAULT_GOAL := help
 
 help:  ## show this help
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) \
 	  | sed -E 's/:.*## /\t/' | expand -t14 | sed 's/^/  make /'
 
-install:  ## deploy the theme and restart the daemons
+install:  ## deploy the theme. NOTE: execute "systemctl restart didiwiki-refresh-home" or "refresh-home.sh" to reflect changes
 	sudo install -o didiwiki -g didiwiki -m 644 src/configuration/* $(DEST)/configuration/
 	sudo install -o didiwiki -g didiwiki -m 644 src/html/*          $(DEST)/html/
 	sudo install -m 755 refresh-home.sh /usr/bin/didiwiki-refresh-home
-	sudo systemctl restart didiwiki-refresh-home
-#@$(MAKE) --no-print-directory restart
-
-restart:  ## restart didiwiki and wait until it answers
-	sudo systemctl restart didiwiki
-	@until curl -sfo /dev/null $(URL)/WikiHome; do sleep 0.2; done
-	@echo "didiwiki is up."
 
 check:  ## confirm the daemon is serving the staged stylesheet
 	@curl -s $(URL)/styles.css | cmp -s - src/configuration/styles.css \
 	  && echo "OK: server is serving the staged stylesheet." \
 	  || { echo "FAIL: served styles.css differs - was 'make install' run?"; exit 1; }
-
-refresh:  ## regenerate WikiHome and WikiFiles once
-	./refresh-home.sh
 
 lint:  ## run biome (CSS/JS) and shellcheck; skips whichever is missing
 	@command -v biome >/dev/null \
